@@ -1,3 +1,20 @@
+.studio-buddy-link { display: inline-block; margin-top: 1rem; font-size: .88rem; color: var(--studio-brass); text-underline-offset: .3rem; }
+#duet, #challenge { scroll-margin-top: 1rem; }
+.studio-buddy, .buddy-row { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.studio-buddy { padding: .55rem .7rem; margin: 0 0 .8rem; background: #151913; border: 1px solid #151913; box-shadow: 0 2px #b18a5659; }
+.studio-replies { display: grid; gap: .5rem; background: #151913; }
+.studio-replies:not(:empty) { margin-top: .75rem; padding: .65rem; }
+.studio-replies .buddy-row:first-child { border-top: 0; padding-top: 0; }
+.studio-buddy strong { font: 500 1.3rem var(--font-display); color: var(--studio-brass); margin-right: auto; }
+.studio-page .studio-buddy button { padding: .55rem .65rem; border-radius: 2px; }
+.buddy-row { flex-basis: 100%; padding-top: .5rem; border-top: 1px solid var(--studio-line); font-size: .8rem; line-height: 1.6; }
+.buddy-row b { font: .78rem monospace; padding: .36rem; color: #151913; background: #cec5ac; }
+.buddy-row b.sounding { background: var(--studio-brass); box-shadow: 0 3px #bf5f42; }
+@media (max-width: 460px) {
+  .studio-buddy { gap: .35rem; padding: .4rem; }
+  .studio-buddy canvas { width: 30px; height: auto; }
+  .studio-page .studio-buddy button { font-size: .73rem; padding: .6rem .42rem; }
+}
 .studio-page {
   --studio-bg: #101211;
   --studio-panel: #1b1e1b;

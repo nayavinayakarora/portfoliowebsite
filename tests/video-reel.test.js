@@ -2,6 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { collectReelVideos, youtubeVideoId, shuffleReelVideos, reelIndex, reelEmbedUrl } from '../src/videoReel.js'
+import { channelVideos } from '../src/channelVideos.js'
+
+test('channel picks have unique playable IDs, titles and no repeats across a shuffle boundary', () => {
+  const ids = new Set(channelVideos.map(video => video.id))
+  assert.ok(ids.size > 1)
+  assert.equal(ids.size, channelVideos.length)
+  for (const video of channelVideos) {
+    assert.ok(video.title.trim())
+    assert.equal(youtubeVideoId(reelEmbedUrl(video.id)), video.id)
+  }
+  const deck = shuffleReelVideos(channelVideos)
+  assert.notEqual(shuffleReelVideos(channelVideos, deck.at(-1).id)[0].id, deck.at(-1).id)
+})
 
 test('the phone only accepts valid YouTube links in the formats already on the site', () => {
   for (const link of ['https://youtu.be/3c4PBIxCvmA', 'https://www.youtube.com/watch?v=3c4PBIxCvmA&si=abc', 'https://youtube.com/embed/3c4PBIxCvmA?feature=oembed', 'https://www.youtube-nocookie.com/embed/3c4PBIxCvmA', 'https://youtube.com/shorts/3c4PBIxCvmA', 'https://youtube.com/live/3c4PBIxCvmA']) assert.equal(youtubeVideoId(link), '3c4PBIxCvmA')

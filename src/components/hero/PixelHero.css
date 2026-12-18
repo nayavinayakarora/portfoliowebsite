@@ -38,7 +38,7 @@
 .pixel-studio-portal:focus-visible { outline: 2px solid #dfb778; outline-offset: 10px; }
 .pixel-hero-instructions { position: absolute; z-index: 4; left: 4%; bottom: 6%; display: grid; gap: 0.6rem; }
 .pixel-hero-instructions button { padding: 0.55rem 0; background: none; border: 0; border-bottom: 1px solid #796744; border-radius: 0; color: #e5d7bd; font: 0.71rem monospace; cursor: pointer; }
-.pixel-hero-instructions button span { padding-left: 0.8rem; color: #d5ad72; }
+.pixel-hero-instructions button span[aria-hidden] { padding-left: 0.8rem; color: #d5ad72; }
 .pixel-sound-state { color: #b7ae9d; font: 0.59rem monospace; }
 
 .hero-section--pixels { position: relative; isolation: isolate; display: block; height: clamp(38rem, calc(100svh - 8rem), 48rem); min-height: 0; padding: 0; margin-bottom: 2rem; overflow: hidden; text-align: left; border-radius: 0.3rem; background: #10120f; }

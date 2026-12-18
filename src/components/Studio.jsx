@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { STUDIO_DEFAULTS, StudioAudio } from '../studioAudio'
 import { DEFAULT_SEQUENCE, NOTE_NAMES, SEQUENCE_PATTERNS, SEQUENCE_SCALES, makeSequence, noteName } from '../studioSequences'
 import { randomGrains, randomSequence, randomSynth } from '../studioRandomize'
+import { makeChallenge, advanceChallenge } from '../duet'
+import { useDuet } from './useDuet'
+import Buddy from './Buddy'
+import { PET_NAMES } from './hero/pixelPets'
 import './Studio.css'
 
 const INITIAL_SAMPLE = '/audio/random-sounds/VA_mrpantsurprisesong)OUHO.ogg'
@@ -149,6 +153,18 @@ export default function Studio() {
   const [sequencePattern, setSequencePattern] = useState('Night drive')
   const [sequenceRoot, setSequenceRoot] = useState(0)
   const [sequenceScale, setSequenceScale] = useState('Minor')
+  const [params] = useState(() => new URLSearchParams(window.location.search))
+  const entry = params.get('mode') ?? params.get('astra')
+  const pet = params.get('pet') === 'beagle' ? 'beagle' : 'cat'
+  const duet = useDuet(engineRef, sequenceRoot, sequenceScale, entry === 'duet')
+  const [task, setTask] = useState(() => entry === 'challenge' ? makeChallenge() : null)
+  const [beforeReply, setBeforeReply] = useState(null)
+  useEffect(() => {
+    if (entry === 'duet' || entry === 'challenge') {
+      const frame = requestAnimationFrame(() => document.getElementById('duet')?.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [entry])
   const [isGrains, setIsGrains] = useState(false)
   const [library, setLibrary] = useState([])
   const [sampleSrc, setSampleSrc] = useState(INITIAL_SAMPLE)
@@ -197,6 +213,7 @@ export default function Studio() {
   }
 
   const changeSequence = (changes) => {
+    setBeforeReply(null)
     const next = { ...sequenceRef.current, ...changes }
     sequenceRef.current = next
     setSequence(next)
@@ -227,15 +244,19 @@ export default function Studio() {
 
   const noteOn = (note) => safely(() => {
     getEngine().noteOn(note)
+    duet.press(note)
+    setTask(current => advanceChallenge(current, note))
     setActiveNotes((current) => current.includes(note) ? current : [...current, note])
     setStatus('Synth ready. Hold keys, turn the filter, or try a patch.')
   })
   const noteOff = (note) => {
+    duet.release(note)
     engineRef.current?.noteOff(note)
     setActiveNotes((current) => current.filter((value) => value !== note))
   }
 
   const stopAll = (pauseTake = true) => {
+    duet.stop()
     engineRef.current?.stopAll()
     if (pauseTake) takeAudioRef.current?.pause()
     setActiveNotes([])
@@ -436,14 +457,52 @@ export default function Studio() {
         <button className="studio-stop" onClick={stopAll}>Stop all</button>
       </header>
 
-      <div className="studio-intro"><span className="studio-kicker">An open studio for curious ears</span><h1>Make a little noise.</h1><p>Play a synth. Scatter a sample into grains. Record what happens.</p></div>
+      <div className="studio-intro"><span className="studio-kicker">An open studio for curious ears</span><h1>Make a little noise.</h1><p>Play a synth. Scatter a sample into grains. Record what happens.</p>
+        <a className="studio-buddy-link" href="#duet">Duets &amp; challenges ↓</a>
+      </div>
 
       <Scope engineRef={engineRef} grainStateRef={settingsRef} running={isGrains} />
 
       <div className="studio-racks">
-      <section className="studio-keyboard-module" aria-label="Playable synth keyboard">
+      <section className="studio-keyboard-module" aria-label="Playable synth keyboard" id="duet">
+        <div className="studio-buddy" id="challenge">
+          <Buddy kind={pet} />
+          <strong>{PET_NAMES[pet]}</strong>
+          <button aria-pressed={duet.active} onClick={duet.toggle}>Duet</button>
+          <button aria-pressed={!!task} onClick={() => setTask(task ? null : makeChallenge())}>Challenge</button>
+          {task && <div className="buddy-row">
+            <span aria-live="polite">{task.played.length === task.goal ? 'Nailed it!' : task.text} · {task.played.length}/{task.goal}</span>
+            <button onClick={() => setTask(makeChallenge(task.kind))}>New challenge</button>
+          </div>}
+        </div>
         <div className="studio-keyboard-top"><span>Play with touch, mouse, or A W S E D F T G Y H U J K</span><div><button aria-label="Lower octave" disabled={octave <= -2} onClick={() => setOctave(octave - 1)}>−</button><span>Octave {4 + octave}</span><button aria-label="Raise octave" disabled={octave >= 1} onClick={() => setOctave(octave + 1)}>+</button></div></div>
-        <div className="studio-keyboard">{KEYBOARD.map(([name, midi, letter]) => { const note = midi + octave * 12; return <button key={midi} className={`studio-key ${name.includes('#') ? 'black' : 'white'}${activeNotes.includes(note) ? ' held' : ''}`} aria-label={`Play ${name}${4 + octave + (midi === 72 ? 1 : 0)}`} aria-pressed={activeNotes.includes(note)} onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); noteOn(note) }} onPointerUp={() => noteOff(note)} onPointerCancel={() => noteOff(note)} onLostPointerCapture={() => noteOff(note)} onKeyDown={(event) => { if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); noteOn(note) } }} onKeyUp={(event) => { if (event.key === ' ' || event.key === 'Enter') noteOff(note) }} onBlur={() => noteOff(note)}><span>{letter}</span><small>{name}</small></button> })}</div>
+        <div className="studio-keyboard">{KEYBOARD.map(([name, midi, letter]) => { const note = midi + octave * 12; return <button key={midi} className={`studio-key ${name.includes('#') ? 'black' : 'white'}${activeNotes.includes(note) || duet.playing === note ? ' held' : ''}`} aria-label={`Play ${name}${4 + octave + (midi === 72 ? 1 : 0)}`} aria-pressed={activeNotes.includes(note)} onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); noteOn(note) }} onPointerUp={() => noteOff(note)} onPointerCancel={() => noteOff(note)} onLostPointerCapture={() => noteOff(note)} onKeyDown={(event) => { if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); noteOn(note) } }} onKeyUp={(event) => { if (event.key === ' ' || event.key === 'Enter') noteOff(note) }} onBlur={() => noteOff(note)}><span>{letter}</span><small>{name}</small></button> })}</div>
+        <div className="studio-replies">
+          {duet.active && <div className="buddy-row">
+            <span>{duet.phrase.length ? 'You' : duet.reply.length ? PET_NAMES[pet] : 'Play up to 8 notes, then pause for a reply.'}</span>
+            {(duet.phrase.length ? duet.phrase : duet.reply).map(({ note }, i) =>
+              <b key={i} className={duet.playing === note ? 'sounding' : ''}>{noteName(note)}</b>)}
+            {duet.reply.length > 0 && <>
+              <button onClick={duet.replay}>Replay</button>
+              <button onClick={() => {
+                const notes = Array(8).fill(null)
+                let step = -1
+                duet.reply.forEach(({ note, at }, i) => {
+                  step = Math.min(8 - duet.reply.length + i, Math.max(step + 1, Math.round(at * sequence.bpm / 15000)))
+                  notes[step] = note
+                })
+                changeSequence({ notes, octave: 0 })
+                setBeforeReply(beforeReply || { sequence, sequencePattern })
+                setSequencePattern('Custom')
+                setStatus('Reply loaded into the sequencer.')
+              }}>Use as sequence</button>
+            </>}
+          </div>}
+          {beforeReply && <div className="buddy-row">Reply loaded.
+            <a href="#sequence-editor">Edit sequence</a>
+            <button onClick={() => { changeSequence(beforeReply.sequence); setSequencePattern(beforeReply.sequencePattern); setStatus('Previous sequence restored.') }}>Undo</button>
+          </div>}
+        </div>
       </section>
 
         <section className="studio-rack studio-synth" aria-labelledby="synth-title">

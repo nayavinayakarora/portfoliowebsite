@@ -1,0 +1,126 @@
+.pixel-hero-scene .pet-guide {
+  position: absolute;
+  z-index: 4;
+  top: var(--pets-top);
+  left: var(--pets-left);
+  width: var(--pets-width);
+  height: var(--pets-height);
+  min-height: 40px;
+  display: flex;
+}
+.pet-guide button {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pet-guide span {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 25%;
+  translate: -50% 0;
+  padding: 5px 6px;
+  width: max-content;
+  background: var(--panel);
+  color: var(--game-ink);
+  border: 2px solid currentColor;
+  box-shadow: 3px 3px var(--game-line);
+  font: 500 .94rem/1.1 var(--font-display);
+}
+.pet-guide button:last-child span { left: 75%; }
+.pet-guide span::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 42%;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  box-shadow: -4px 4px currentColor;
+}
+.pet-guide button:is(:hover, :focus-visible) span { bottom: calc(100% + 16px); background: var(--panel-strong); }
+@media (max-width: 759px) {
+  .pet-guide button span, .pet-guide button:is(:hover, :focus-visible) span {
+    top: calc(19rem - var(--pets-top));
+    left: calc(94cqw - var(--pets-left) - 4rem);
+    bottom: auto;
+    translate: -100% 0;
+    width: 3.65rem;
+    font-size: .83rem;
+    padding: .55rem .48rem;
+  }
+  .pet-guide button:last-child span { left: calc(94cqw - var(--pets-left)); }
+  .portfolio-shell .pixel-hero-scene { container-type: inline-size; }
+  .portfolio-shell .pixel-hero-instructions { width: calc(88% - 8rem); max-width: 15rem; gap: .2rem; }
+  .portfolio-shell .pixel-hero-instructions button { text-align: left; padding: .35rem 0; }
+  .portfolio-shell .pixel-sound-state { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .portfolio-shell .pixel-hero-instructions button .pixel-hint-long { display: none; }
+}
+.astra-guide {
+  padding: 0;
+  width: min(26rem, 92vw);
+  max-height: 85dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+  background: var(--panel);
+  color: var(--game-ink);
+  border: 3px solid var(--game-line);
+  box-shadow: 6px 6px #231711;
+}
+.astra-guide::backdrop { background: #150f0ba8; }
+body:has(.astra-guide[open]) { overflow: hidden; }
+.astra-inner { padding: clamp(14px, 4vw, 24px); display: grid; gap: 1rem; }
+.astra-guide header, .tape-transport { display: flex; align-items: center; gap: .9rem; }
+.astra-guide h2, #archive h3 { font-size: 1.6rem; margin: 0; }
+.astra-guide header button { margin-left: auto; font-size: 1.35rem; }
+.astra-guide :is(input, button, a), #archive :is(button:not(.eotd-session-card), select) {
+  border: 1px solid var(--game-line);
+  border-radius: 2px;
+  padding: .5rem .75rem;
+  min-height: 40px;
+  background: var(--game-paper);
+  color: var(--game-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.astra-guide input { width: 100%; min-width: 0; font-size: 1rem; cursor: text; }
+.astra-guide input::placeholder { color: var(--text-soft); font-size: .85rem; }
+.astra-picks, .tape-controls, .tape-years { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.astra-picks button { flex: auto; padding: .45rem; font-size: .75rem; }
+@media (max-width: 455px) { .astra-picks { display: grid; grid-template-columns: 1fr 1fr; } }
+.astra-paths { display: grid; gap: .45rem; }
+.astra-paths :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 1.07rem/1.25 var(--font-display);
+  text-align: left;
+  text-decoration: none;
+  min-height: 46px;
+  gap: .6rem;
+}
+.astra-paths small { display: block; font: .73rem/1.6 var(--font-body); }
+.astra-paths :is(a, button)::after { content: '→'; font-size: 1.25rem; }
+.astra-guide :is(a, button):is(:hover, :focus-visible, [aria-pressed=true]),
+#archive .tape-years button[aria-pressed=true], #archive button:not(:disabled, .eotd-session-card):hover {
+  color: var(--panel);
+  background: var(--game-ink);
+}
+#archive { min-width: 0; grid-template-columns: minmax(0, 1fr); scroll-margin-top: 2rem; }
+#archive button:disabled { opacity: .45; cursor: default; }
+#archive .tape-years button { flex: auto; font: 500 1.05rem var(--font-display); }
+#archive .eotd-player, #archive .eotd-session-card { border-radius: 3px; color: var(--game-ink); }
+#archive .eotd-session-card.active { outline: 2px solid var(--game-accent); }
+#archive .eotd-player iframe { border-radius: 2px; height: clamp(165px, 45vw, 400px); }
+#archive .eotd-player-copy { flex-wrap: wrap; }
+#archive summary { cursor: pointer; font-weight: 600; padding-block: .5rem; }
+.tape-transport { justify-content: space-between; text-align: center; }
+.tape-transport strong { font: 500 1.2rem var(--font-display); }
+@media (max-width: 600px) {
+  #archive .eotd-player { padding: .55rem; }
+  .portfolio-shell .eotd-content { padding: 0 .75rem .75rem; }
+  #archive .eotd-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  #archive .eotd-session-copy { padding: .5rem; gap: .35rem; }
+  #archive .eotd-session-copy strong { font-size: .83rem; }
+}

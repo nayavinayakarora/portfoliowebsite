@@ -7,7 +7,11 @@ import { ChordMoodDecoder } from './components/ChordMoodDecoder'
 import { PitchMemoryGame } from './components/PitchMemoryGame'
 import { DiscCursor } from './components/DiscCursor'
 import VideoReelPhone from './components/VideoReelPhone'
+import ChannelPick, { VideoScreen } from './components/ChannelPick'
 import { collectReelVideos } from './videoReel'
+import AstraGuide from './components/AstraGuide'
+import TimeMachine from './components/TimeMachine'
+import './components/Astra.css'
 
 const LazyHeroScene = lazy(() =>
   import('./components/hero/PixelHero').then((module) => ({ default: module.HeroScene })),
@@ -374,10 +378,10 @@ const listeningRoom = {
 const eotd = {
   title: 'EOTD - A Daily Moment of Music',
   intro:
-    'EOTD stands for End Of The Day. For over four years, I\'ve been going live on Instagram to play music. It\'s also an excuse to spend time with my instruments, mostly my piano.',
+    'EOTD stands for End Of The Day. For over five years, I\'ve been going live on Instagram to play music. It\'s also an excuse to spend time with my instruments, mostly my piano.',
   body: [
     'Some days I try a song differently, work out harmonies, or play around with an arrangement. Other days I just improvise and see where it goes.',
-    'There are over 1,000 days of music in the archive now. Looking back through the sessions, I can hear how my playing and ideas have changed.',
+    'EOTD has crossed 1,825 days (5 years) now. Looking back through the sessions, I can hear how my playing and ideas have changed.',
   ],
   outro:
     'I keep recordings on YouTube and Instagram. You can watch a few below, or join me live on Instagram.',
@@ -386,15 +390,16 @@ const eotd = {
     { label: 'Join on Instagram', href: 'https://www.instagram.com/vinayak.arora/' },
   ],
   sessions: [
-    { href: 'https://www.youtube.com/watch?v=m1vHmpnnyjc', videoId: 'm1vHmpnnyjc', embed: 'https://www.youtube-nocookie.com/embed/m1vHmpnnyjc?rel=0', title: 'EOTD 1000! 🏆' },
-    { href: 'https://www.youtube.com/watch?v=iDqfHxVzLc0', videoId: 'iDqfHxVzLc0', embed: 'https://www.youtube-nocookie.com/embed/iDqfHxVzLc0?rel=0', title: 'EOTD 400' },
-    { href: 'https://www.youtube.com/watch?v=VsV_L125HqM', videoId: 'VsV_L125HqM', embed: 'https://www.youtube-nocookie.com/embed/VsV_L125HqM?rel=0', title: 'EOTD 1542 Part 2' },
-    { href: 'https://www.youtube.com/watch?v=2nuQVzx9hhk', videoId: '2nuQVzx9hhk', embed: 'https://www.youtube-nocookie.com/embed/2nuQVzx9hhk?rel=0', title: 'EOTD 1379' },
-    { href: 'https://www.youtube.com/watch?v=kR239UOPSIQ', videoId: 'kR239UOPSIQ', embed: 'https://www.youtube-nocookie.com/embed/kR239UOPSIQ?rel=0', title: 'EOTD 1296' },
-    { href: 'https://www.youtube.com/watch?v=gEQcofBlL4c', videoId: 'gEQcofBlL4c', embed: 'https://www.youtube-nocookie.com/embed/gEQcofBlL4c?rel=0', title: 'EOTD 282' },
-    { href: 'https://www.youtube.com/watch?v=BHOZTAa3yzc', videoId: 'BHOZTAa3yzc', embed: 'https://www.youtube-nocookie.com/embed/BHOZTAa3yzc?rel=0', title: 'EOTD 1289' },
-    { href: 'https://www.youtube.com/watch?v=KLBqRQSg7-o', videoId: 'KLBqRQSg7-o', embed: 'https://www.youtube-nocookie.com/embed/KLBqRQSg7-o?rel=0', title: 'EOTD 1162' },
-    { href: 'https://www.youtube.com/watch?v=0FoNn_UwjW4', videoId: '0FoNn_UwjW4', embed: 'https://www.youtube-nocookie.com/embed/0FoNn_UwjW4?rel=0', title: 'EOTD 1105' },
+    { year: 2024, href: 'https://www.youtube.com/watch?v=m1vHmpnnyjc', videoId: 'm1vHmpnnyjc', embed: 'https://www.youtube-nocookie.com/embed/m1vHmpnnyjc?rel=0', title: 'EOTD 1000! 🏆' },
+    { year: 2023, href: 'https://www.youtube.com/watch?v=iDqfHxVzLc0', videoId: 'iDqfHxVzLc0', embed: 'https://www.youtube-nocookie.com/embed/iDqfHxVzLc0?rel=0', title: 'EOTD 400' },
+    { year: 2026, href: 'https://www.youtube.com/watch?v=VsV_L125HqM', videoId: 'VsV_L125HqM', embed: 'https://www.youtube-nocookie.com/embed/VsV_L125HqM?rel=0', title: 'EOTD 1542 Part 2' },
+    { year: 2025, href: 'https://www.youtube.com/watch?v=2nuQVzx9hhk', videoId: '2nuQVzx9hhk', embed: 'https://www.youtube-nocookie.com/embed/2nuQVzx9hhk?rel=0', title: 'EOTD 1379' },
+    { year: 2025, href: 'https://www.youtube.com/watch?v=kR239UOPSIQ', videoId: 'kR239UOPSIQ', embed: 'https://www.youtube-nocookie.com/embed/kR239UOPSIQ?rel=0', title: 'EOTD 1296' },
+    { year: 2022, href: 'https://www.youtube.com/watch?v=gEQcofBlL4c', videoId: 'gEQcofBlL4c', embed: 'https://www.youtube-nocookie.com/embed/gEQcofBlL4c?rel=0', title: 'EOTD 282' },
+    { year: 2025, href: 'https://www.youtube.com/watch?v=BHOZTAa3yzc', videoId: 'BHOZTAa3yzc', embed: 'https://www.youtube-nocookie.com/embed/BHOZTAa3yzc?rel=0', title: 'EOTD 1289' },
+    { year: 2025, href: 'https://www.youtube.com/watch?v=KLBqRQSg7-o', videoId: 'KLBqRQSg7-o', embed: 'https://www.youtube-nocookie.com/embed/KLBqRQSg7-o?rel=0', title: 'EOTD 1162' },
+    { year: 2025, href: 'https://www.youtube.com/watch?v=0FoNn_UwjW4', videoId: '0FoNn_UwjW4', embed: 'https://www.youtube-nocookie.com/embed/0FoNn_UwjW4?rel=0', title: 'EOTD 1105' },
+    { year: 2026, href: 'https://www.youtube.com/watch?v=9uvnHLkdPGM', videoId: '9uvnHLkdPGM', embed: 'https://www.youtube-nocookie.com/embed/9uvnHLkdPGM?rel=0', title: 'EOTD 1800' },
   ],
 }
 
@@ -403,6 +408,27 @@ const reelVideos = collectReelVideos([
   ...listeningRoom.liveVideos.map((item) => ({ ...item, category: 'Live videos' })),
   ...eotd.sessions.map((item) => ({ ...item, category: 'EOTD' })),
 ])
+
+const songChallenge = {
+  id: '24-hour-song',
+  title: 'I went live for 24 hours to make a song.',
+  category: '24-hour song challenge',
+  playlist: 'PLGj0j1LOQ7ybr5K_WW1i9kJloBUQqOhl2',
+  firstVideo: 'hUWPryICxwc',
+}
+
+const guideEntries = [
+  songChallenge,
+  ...featuredCollections.flatMap(collection => collection.items.map((item, i) => ({
+    ...item, id: `work-${collection.id}-${i}`, collection: collection.id, category: collection.label,
+  }))),
+  ...games.map((game, i) => ({ ...game, id: `game-${i}`, category: 'Gamecrafters Collective' })),
+  ...listeningRoom.liveVideos.map((item, i) => ({ ...item, id: `live-${i}`, category: 'Live videos', live: true })),
+  ...eotd.sessions.map(session => ({ ...session, id: 'archive-' + session.videoId, category: 'EOTD ' + session.year, session })),
+  { id: 'vocal', panel: 'vocal', title: 'Vocal arrangements & a cappella', category: 'Listening Room' },
+  { id: 'production', panel: 'production', title: 'Production & mixing', category: 'Listening Room' },
+  { id: 'masters', panel: 'masters', title: 'Audio masters', category: 'Listening Room' },
+]
 
 const services = [
   'Sound Design',
@@ -681,9 +707,11 @@ function PortfolioApp() {
     bass: 0,
     spectrum: Array.from({ length: 32 }, () => 0),
   })
+  const [guide, setGuide] = useState(null)
   const [activeCollection, setActiveCollection] = useState(featuredCollections[0].id)
   const [activeAudioPanel, setActiveAudioPanel] = useState('live')
   const [isEotdOpen, setIsEotdOpen] = useState(false)
+  const [archiveVisit, setArchiveVisit] = useState(0)
   const [activeEotdSession, setActiveEotdSession] = useState(() => eotd.sessions[1] ?? eotd.sessions[0])
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem(STORAGE_SOUND) !== 'false')
@@ -775,7 +803,7 @@ function PortfolioApp() {
 
   useEffect(() => {
     engineRef.current?.setSection(activeSection)
-  }, [activeSection])
+  }, [activeSection, soundEnabled])
 
   useEffect(() => {
     const updateScrollProgress = () => {
@@ -798,21 +826,20 @@ function PortfolioApp() {
     const ids = ['top', 'featured', 'listening-room', 'games', 'services', 'contact']
     const elements = ids.map((id) => document.getElementById(id)).filter(Boolean)
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-
-        if (visible?.target?.id) {
-          setActiveSection(visible.target.id)
-        }
-      },
-      { threshold: [0.2, 0.45, 0.65] },
-    )
-
-    elements.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
+    // Large collections can be many viewports tall. Follow a reading line, not % visible.
+    const updateSection = () => {
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const section = bottom ? elements.at(-1) : elements.findLast(el =>
+        el.getBoundingClientRect().top <= window.innerHeight * 0.4)
+      setActiveSection(section?.id || 'top')
+    }
+    updateSection()
+    window.addEventListener('scroll', updateSection, { passive: true })
+    window.addEventListener('resize', updateSection)
+    return () => {
+      window.removeEventListener('scroll', updateSection)
+      window.removeEventListener('resize', updateSection)
+    }
   }, [])
 
   useEffect(() => {
@@ -965,6 +992,7 @@ function PortfolioApp() {
       randomSoundFxContextRef.current?.close().catch(() => {})
       randomSoundFxContextRef.current = null
       engineRef.current?.dispose()
+      engineRef.current = null
     },
     [],
   )
@@ -1393,9 +1421,21 @@ function PortfolioApp() {
     setIsEotdOpen((current) => !current)
   }
 
-  const handleEotdSessionSelect = (session) => {
-    ensureEngine()?.playClick()
-    setActiveEotdSession(session)
+  const visit = (entry) => {
+    setGuide(null)
+    if (entry.collection) setActiveCollection(entry.collection)
+    if (entry.panel || entry.live) setActiveAudioPanel(entry.panel || 'live')
+    if (entry.id === 'archive' || entry.session) {
+      setIsEotdOpen(true)
+      setArchiveVisit(number => number + 1)
+    }
+    if (entry.session) setActiveEotdSession(entry.session)
+    const id = entry.session ? 'archive' : entry.panel ? 'listening-collection' : entry.id
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id)
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: id === 'archive' ? 'start' : 'center', behavior: 'instant' })
+    })
   }
 
   const handleGlobalClick = (event) => {
@@ -1443,6 +1483,7 @@ function PortfolioApp() {
   return (
     <div className="portfolio-shell" ref={shellRef} onClickCapture={handleGlobalClick}>
       <VideoReelPhone videos={reelVideos} />
+      {guide && <AstraGuide pet={guide} entries={guideEntries} onVisit={visit} onClose={() => setGuide(null)} />}
       <div className={`random-fx-unit${isFxUnitCollapsed ? ' collapsed' : ''}`} aria-label="Random sound effects unit">
         <div className="random-fx-unit-head">
           <div>
@@ -1545,7 +1586,7 @@ function PortfolioApp() {
           onClick={handleExperienceToggle}
           aria-pressed={experienceMode}
           aria-label={experienceMode ? 'Turn audio experience off' : 'Turn audio experience on'}
-          title={experienceMode ? 'Audio experience on' : 'Audio experience off'}
+          title={experienceMode ? 'Adaptive soundtrack on' : 'Adaptive soundtrack off'}
         >
           <AmbientIcon />
           <span className="sr-only">{experienceMode ? 'Audio experience on' : 'Audio experience off'}</span>
@@ -1631,7 +1672,7 @@ function PortfolioApp() {
         <div className="content-column">
       <main>
         <section className="hero-section hero-section--pixels" id="top">
-          <HeroScene soundEnabled={soundEnabled} dark={themeMode === 'dark'} />
+          <HeroScene soundEnabled={soundEnabled} dark={themeMode === 'dark'} onGuide={setGuide} />
           <div className="pixel-hero-copy">
             <p className="eyebrow">Composer, producer, sound designer</p>
             <h1><span>Vinayak</span>{' '}<span>Arora</span></h1>
@@ -1678,7 +1719,7 @@ function PortfolioApp() {
 
             <div className="collection-grid">
               {activeSectionData.items.map((item, index) => (
-                <article className="work-card" key={item.title} {...attachHover(index + 20)}>
+                <article className="work-card" id={`work-${activeCollection}-${index}`} tabIndex={-1} key={item.title} {...attachHover(index + 20)}>
                   <div className="work-cover">
                     <div className="work-cover-media">
                       <img className="work-cover-image" src={item.image} alt={item.title} loading="lazy" decoding="async" />
@@ -1732,12 +1773,8 @@ function PortfolioApp() {
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
               />
-            </article>
-
-            <article className="playlist-panel compact" {...attachHover(33)}>
-              <p className="panel-label">Aadmi Bann Zara</p>
-              <h3>Streaming destinations</h3>
-              <div className="support-link-grid">
+              <h3>Aadmi Bann Zara</h3>
+              <div className="support-link-grid streaming-links">
                 {featuredCollections[0].items
                   .find((item) => item.title === 'Aadmi Bann Zara')
                   ?.supportingLinks?.map((link) => (
@@ -1753,7 +1790,19 @@ function PortfolioApp() {
                   ))}
               </div>
             </article>
+            <ChannelPick />
           </div>
+
+          <article id={songChallenge.id} tabIndex={-1} className="playlist-panel song-challenge" aria-labelledby="challenge-heading">
+            <div>
+              <p className="panel-label">Live session · 9 videos</p>
+              <h3 id="challenge-heading">{songChallenge.title}</h3>
+              <a href={`https://www.youtube.com/playlist?list=${songChallenge.playlist}`} target="_blank" rel="noreferrer">
+                Full playlist on YouTube ↗
+              </a>
+            </div>
+            <VideoScreen id={songChallenge.firstVideo} title={songChallenge.title} playlist={songChallenge.playlist} />
+          </article>
 
           <div className="audio-switcher">
             <div className="filter-bar" role="tablist" aria-label="Audio collections">
@@ -1777,7 +1826,7 @@ function PortfolioApp() {
             </div>
 
             <div className="embed-section">
-              <div className="collection-copy">
+              <div className="collection-copy" id="listening-collection" tabIndex={-1}>
                 <p className="collection-eyebrow">Listening collection</p>
                 <h3>{audioTitles[activeAudioPanel]}</h3>
               </div>
@@ -1795,7 +1844,7 @@ function PortfolioApp() {
                       loading="lazy"
                     />
                   ) : (
-                    <article className="video-card" key={item.href} {...attachHover(index + 40)}>
+                    <article className="video-card" id={`live-${index}`} tabIndex={-1} key={item.href} {...attachHover(index + 40)}>
                       <iframe
                         title={item.title}
                         src={item.href}
@@ -1855,54 +1904,8 @@ function PortfolioApp() {
                   ))}
                 </div>
 
-                <div className="eotd-archive">
-                  <div className="collection-copy">
-                    <p className="collection-eyebrow">From the archive</p>
-                    <h3>EOTD sessions</h3>
-                    <p>Pick a session below to listen.</p>
-                  </div>
-
-                  <div className="eotd-player">
-                    <iframe
-                      title={activeEotdSession.title}
-                      src={activeEotdSession.embed}
-                      width="100%"
-                      height="360"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allowFullScreen
-                    />
-                    <div className="eotd-player-copy">
-                      <strong>{activeEotdSession.title}</strong>
-                      <a href={activeEotdSession.href} target="_blank" rel="noreferrer" onClick={handleActionClick}>
-                        Open on YouTube
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="eotd-card-grid">
-                    {eotd.sessions.map((session, index) => (
-                      <button
-                        type="button"
-                        className={`eotd-session-card${activeEotdSession.href === session.href ? ' active' : ''}`}
-                        key={session.href}
-                        onClick={() => handleEotdSessionSelect(session)}
-                        {...attachHover(index + 120)}
-                      >
-                        <img
-                          src={`https://img.youtube.com/vi/${session.videoId}/hqdefault.jpg`}
-                          alt={session.title}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <div className="eotd-session-copy">
-                          <strong>{session.title}</strong>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <TimeMachine key={archiveVisit} sessions={eotd.sessions} selected={activeEotdSession}
+                  onSelect={setActiveEotdSession} />
               </div>
             ) : null}
           </article>
@@ -1926,7 +1929,7 @@ function PortfolioApp() {
 
           <div className="games-grid">
             {games.map((game, index) => (
-              <article className="game-card" key={game.title} {...attachHover(index + 48)}>
+              <article className="game-card" id={`game-${index}`} tabIndex={-1} key={game.title} {...attachHover(index + 48)}>
                 <div className="game-art">
                   <div className="game-art-media">
                     <img className="game-art-image" src={game.image} alt={game.title} loading="lazy" decoding="async" />

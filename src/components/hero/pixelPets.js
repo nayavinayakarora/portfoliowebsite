@@ -1,3 +1,4 @@
+export const PET_NAMES = { beagle: 'Armin', cat: 'Azula' }
 export const PET_WIDTH = 44
 export const PET_HEIGHT = 36
 

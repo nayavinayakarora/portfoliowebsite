@@ -7,13 +7,13 @@ const AUDIO_FILES = {
   windScroll: '/audio/wind-scroll.ogg',
 }
 
-const SECTION_INTENSITY = {
-  top: 1,
-  featured: 0.92,
-  'listening-room': 1,
-  games: 0.86,
-  services: 0.8,
-  contact: 0.72,
+const SECTION_MIX = {
+  top: { level: 0.9, cutoff: 14000, echo: 0.16, pulse: 0.07 },
+  featured: { level: 0.73, cutoff: 3600, echo: 0.31, pulse: 0.14 },
+  'listening-room': { level: 0.09, cutoff: 850, echo: 0.04, pulse: 0.04 },
+  games: { level: 0.13, cutoff: 1400, echo: 0.08, pulse: 0.22 },
+  services: { level: 0.62, cutoff: 7200, echo: 0.12, pulse: 0.09 },
+  contact: { level: 0.46, cutoff: 1900, echo: 0.35, pulse: 0.045 },
 }
 
 function clamp(value, min, max) {
@@ -64,10 +64,12 @@ export class SiteAudioEngine {
     this.enabled = value
     if (!value) {
       this._stopAmbient()
+      this._stopWindScroll()
       return
     }
 
     await this.init()
+    if (!this.enabled) return
     this._primeAsset('brand')
     this._primeAsset('click')
     if (!options.silent) {
@@ -164,8 +166,12 @@ export class SiteAudioEngine {
   }
 
   dispose() {
+    this.enabled = false
     this._stopAmbient()
     this._stopWindScroll()
+    this.ambientLfo?.stop()
+    this.ambientContext?.close().catch(() => {})
+    this.windContext?.close().catch(() => {})
     if (this.scrollIdleTimeout) {
       clearTimeout(this.scrollIdleTimeout)
     }
@@ -196,8 +202,18 @@ export class SiteAudioEngine {
       this._setupAmbientFx()
     }
 
-    this.ambient.loop = true
-    this.ambient.volume = 0.11
+    const mix = SECTION_MIX[this.activeSection] || SECTION_MIX.top
+    if (this.ambientFilter && this.ambientLimiterOutput) {
+      const ctx = this.ambientContext
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+      const morph = (param, value) => param.setTargetAtTime(value, ctx.currentTime, 0.38)
+      morph(this.ambientFilter.frequency, mix.cutoff)
+      morph(this.ambientWetGain.gain, mix.echo)
+      morph(this.ambientLfo.frequency, mix.pulse)
+      morph(this.ambientLimiterOutput.gain, mix.level)
+    } else {
+      this.ambient.volume = 0.11 * mix.level
+    }
     if (this.ambient.paused) {
       this.ambient.currentTime = 0
       this.ambient.play().catch(() => {})
@@ -207,6 +223,11 @@ export class SiteAudioEngine {
   _stopAmbient() {
     if (!this.ambient) return
     this.ambient.pause()
+    if (this.ambientLimiterOutput) {
+      const now = this.ambientContext.currentTime
+      this.ambientLimiterOutput.gain.cancelScheduledValues(now)
+      this.ambientLimiterOutput.gain.setValueAtTime(0, now)
+    }
   }
 
   _updateWindScroll() {
@@ -294,7 +315,7 @@ export class SiteAudioEngine {
       this.ambientLimiter.ratio.value = 12
       this.ambientLimiter.attack.value = 0.004
       this.ambientLimiter.release.value = 0.2
-      this.ambientLimiterOutput.gain.value = 0.9
+      this.ambientLimiterOutput.gain.value = 0
       this.ambientDryGain.gain.value = 0.82
       this.ambientWetGain.gain.value = 0.16
       this.ambientDelay.delayTime.value = 0.22
@@ -303,10 +324,14 @@ export class SiteAudioEngine {
       this.ambientLfo.frequency.value = 0.07
       lfoDepth.gain.value = 0.018
 
-      this.ambientSource.connect(this.ambientDryGain)
+      this.ambientFilter = this.ambientContext.createBiquadFilter()
+      this.ambientFilter.type = 'lowpass'
+      this.ambientFilter.frequency.value = 14000
+      this.ambientSource.connect(this.ambientFilter)
+      this.ambientFilter.connect(this.ambientDryGain)
       this.ambientDryGain.connect(this.ambientLimiter)
 
-      this.ambientSource.connect(this.ambientDelay)
+      this.ambientFilter.connect(this.ambientDelay)
       this.ambientDelay.connect(this.ambientFeedback)
       this.ambientFeedback.connect(this.ambientDelay)
       this.ambientDelay.connect(this.ambientWetGain)

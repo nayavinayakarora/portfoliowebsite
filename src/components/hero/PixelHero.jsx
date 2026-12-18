@@ -3,7 +3,7 @@ import { PixelHeroAudio } from './pixelHeroAudio'
 import { PORTAL_PIXELS, pixelLayout } from './pixelPortrait'
 import { drawPixelWorld, portalVisible, recordHandScratch, studioPixelOpacity } from './pixelWorld'
 import { createPixelCharacter, SPRITE_SIZE } from './pixelCharacter'
-import { createPixelPet, pixelPetLayout, drawPixelPets } from './pixelPets'
+import { createPixelPet, pixelPetLayout, drawPixelPets, PET_WIDTH, PET_NAMES } from './pixelPets'
 import { drawShoeGreeting, shoeGreetingLayout, touchingShoeGreeting } from './pixelEasterEgg'
 
 const FIXED_PARTS = new Set(['console', 'record-left', 'record-right', 'mixer', 'meter', 'guitar', 'tabla', 'synth', 'patch-cable'])
@@ -12,7 +12,7 @@ function StudioWordmark() {
   return <svg viewBox="0 0 44 16" aria-hidden="true" shapeRendering="crispEdges">{PORTAL_PIXELS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="0.88" height="0.88" />)}<path d="M38 9h5v5h-1v-3l-5 5-.7-.7 5-5H38z" /></svg>
 }
 
-export function HeroScene({ soundEnabled = true, dark = false }) {
+export function HeroScene({ soundEnabled = true, dark = false, onGuide }) {
   const shellRef = useRef(null)
   const canvasRef = useRef(null)
   const runtimeRef = useRef(null)
@@ -64,6 +64,11 @@ export function HeroScene({ soundEnabled = true, dark = false }) {
       runtime.layout = layout; runtime.pixels = pixels
       const instructions = shellRef.current.querySelector('.pixel-hero-instructions').getBoundingClientRect()
       petsLayout = pixelPetLayout(width, height, layout, instructions.right - bounds.left)
+      const style = shellRef.current.style
+      style.setProperty('--pets-left', `${petsLayout.left}px`)
+      style.setProperty('--pets-top', `${petsLayout.top}px`)
+      style.setProperty('--pets-width', `${petsLayout.catLeft - petsLayout.left + PET_WIDTH * petsLayout.unit}px`)
+      style.setProperty('--pets-height', `${petsLayout.base - petsLayout.top}px`)
       for (const sprite of Object.values(pets)) for (const pixel of sprite) {
         pixel.dx = 0; pixel.dy = 0; pixel.vx = 0; pixel.vy = 0
       }
@@ -203,11 +208,26 @@ export function HeroScene({ soundEnabled = true, dark = false }) {
       {!ready && !failed && <span className="pixel-loading">Assembling the pixels…</span>}
       {failed && <span className="pixel-loading">Enter the studio below.</span>}
       <div className="pixel-studio-art" aria-hidden="true"><StudioWordmark /></div>
-      <canvas ref={canvasRef} role="img" aria-label="Animated 2D pixel character of Vinayak Arora wearing dark sunglasses and headphones, mixing on two turntables. A pair of tablas, an analogue synth with colourful patch cables, and a guitar surround him. A tricolour beagle and a white-and-tabby cat with a very short tail groove nearby. Brush or tap the pixels to reveal the studio." onPointerMove={move} onPointerDown={wake} onPointerLeave={(event) => { if (runtimeRef.current) runtimeRef.current.pointer.active = false; if (event.pointerType === 'mouse') interactionRef.current.lastAt = -Infinity }} onPointerUp={(event) => { if (event.pointerType !== 'mouse' && runtimeRef.current) runtimeRef.current.pointer.active = false }} onPointerCancel={() => { if (runtimeRef.current) runtimeRef.current.pointer.active = false; interactionRef.current.lastAt = -Infinity }} />
+      {ready && onGuide && <div className="pet-guide" onPointerMove={move}
+        onPointerLeave={() => { if (runtimeRef.current) runtimeRef.current.pointer.active = false }}
+        onPointerUp={event => { if (event.pointerType !== 'mouse' && runtimeRef.current) runtimeRef.current.pointer.active = false }}>
+        {Object.entries(PET_NAMES).map(([kind, name]) => (
+          <button key={kind} aria-label={`Ask ${name} the ${kind}`} aria-haspopup="dialog" onClick={() => onGuide(kind)}>
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>}
+      <canvas ref={canvasRef} role="img" aria-label="Animated 2D pixel character of Vinayak Arora wearing dark sunglasses and headphones, mixing on two turntables. A pair of tablas, an analogue synth with colourful patch cables, and a guitar surround him. Armin the beagle and Azula the short-tailed tabby cat groove nearby. Brush or tap the pixels to reveal the studio." onPointerMove={move} onPointerDown={wake} onPointerLeave={(event) => { if (runtimeRef.current) runtimeRef.current.pointer.active = false; if (event.pointerType === 'mouse') interactionRef.current.lastAt = -Infinity }} onPointerUp={(event) => { if (event.pointerType !== 'mouse' && runtimeRef.current) runtimeRef.current.pointer.active = false }} onPointerCancel={() => { if (runtimeRef.current) runtimeRef.current.pointer.active = false; interactionRef.current.lastAt = -Infinity }} />
       <a className="pixel-studio-portal" href="?view=studio" aria-label="Explore Studio: Enter the playroom" onFocus={focusPortal} onBlur={blurPortal} onPointerMove={move} onPointerEnter={(event) => { if (event.pointerType === 'mouse') { interactionRef.current.hovered = true; move(event); reveal() } }} onPointerLeave={() => { interactionRef.current.hovered = false; interactionRef.current.lastAt = performance.now(); if (runtimeRef.current) runtimeRef.current.pointer.active = false }}>
         <span>Enter the playroom<svg className="pixel-studio-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 5h7V3h2v2h2v2h-2v2H8V7H1z" /></svg></span>
       </a>
-      <div className="pixel-hero-instructions"><button type="button" data-sound-variant="random" onFocus={focusPortal} onBlur={blurPortal} onClick={() => wake()}>{revealed ? (soundEnabled && !awake ? 'Tap to hear the pixels' : 'Scatter the pixels') : 'Touch the pixels. Find the studio.'}<span aria-hidden="true">↗</span></button><span className="pixel-sound-state" aria-live="polite">{!soundEnabled ? 'Sound off' : awake ? 'Sound ready. Brush the pixels.' : 'Sound starts with a tap'}</span></div>
+      <div className="pixel-hero-instructions">
+        <button type="button" data-sound-variant="random" onFocus={focusPortal} onBlur={blurPortal} onClick={() => wake()}>
+          {revealed ? (soundEnabled && !awake ? 'Tap to hear the pixels' : 'Scatter the pixels') : <>Touch the pixels.<span className="pixel-hint-long"> Find the studio.</span></>}
+          <span aria-hidden="true">↗</span>
+        </button>
+        <span className="pixel-sound-state" aria-live="polite">{!soundEnabled ? 'Sound off' : awake ? 'Sound ready. Brush the pixels.' : 'Sound starts with a tap'}</span>
+      </div>
     </div>
   )
 }

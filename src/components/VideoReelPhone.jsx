@@ -27,6 +27,15 @@ export default function VideoReelPhone({ videos }) {
   const touchYRef = useRef(null)
   const video = deck[index]
 
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1100px) and (min-height: 650px)')
+    const collapsePreview = () => {
+      if (!desktop.matches && !started) setOpen(false)
+    }
+    desktop.addEventListener('change', collapsePreview)
+    return () => desktop.removeEventListener('change', collapsePreview)
+  }, [started])
+
   useLayoutEffect(() => {
     // Reset after keyed slides move; otherwise scroll anchoring can keep the old video in view.
     if (open) feedRef.current?.scrollTo({ top: 0, behavior: 'instant' })
